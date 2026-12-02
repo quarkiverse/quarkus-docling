@@ -12,6 +12,7 @@ import java.time.Duration;
 import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.regex.Pattern;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
@@ -57,6 +58,15 @@ import io.smallrye.mutiny.Uni;
 
 @QuarkusTest
 class DoclingServeApiTests {
+    // docling-serve names extracted images after a hash of their content, which changes whenever the
+    // rendered image bytes do (e.g. across docling-serve versions), so ZIP entry names are compared
+    // with the hash replaced by a placeholder.
+    private static final String IMAGE_HASH_PLACEHOLDER = "<hash>";
+    private static final Pattern IMAGE_ARTIFACT_HASH = Pattern
+            .compile("(?<=^artifacts/image_\\d{6}_)[0-9a-f]{64}(?=\\.png$)");
+    private static final String FIRST_IMAGE_ARTIFACT_ENTRY = "artifacts/image_000000_%s.png"
+            .formatted(IMAGE_HASH_PLACEHOLDER);
+
     @Inject
     DoclingServeApi doclingServeApi;
 
@@ -140,7 +150,7 @@ class DoclingServeApiTests {
             try (var zipInputStream = new ZipInputStream(inputStream)) {
                 ZipEntry entry;
                 while ((entry = zipInputStream.getNextEntry()) != null) {
-                    actualEntries.add(entry.getName());
+                    actualEntries.add(IMAGE_ARTIFACT_HASH.matcher(entry.getName()).replaceFirst(IMAGE_HASH_PLACEHOLDER));
                     Log.infof("Found entry in ZIP: %s (size: %d bytes)", entry.getName(), entry.getSize());
                     zipInputStream.closeEntry();
                 }
@@ -277,12 +287,12 @@ class DoclingServeApiTests {
                     .isNotNull()
                     .asInstanceOf(InstanceOfAssertFactories.type(ZipArchiveConvertDocumentResponse.class))
                     .satisfies(r -> assertZipArchiveEntries(r.getInputStream(), Set.of("2408.09869.md", "artifacts/",
-                            "artifacts/image_000000_0eac4b0d129ddc7bbba7e66c916de481fd0f6dc46c8f18aef717890ca966e639.png")))
+                            FIRST_IMAGE_ARTIFACT_ENTRY)))
                     .extracting(
                             ZipArchiveConvertDocumentResponse::getFileName,
                             ZipArchiveConvertDocumentResponse::getResponseType)
                     .containsExactly(
-                            "converted_docs.zip",
+                            "2408.09869.zip",
                             ResponseType.ZIP_ARCHIVE);
         }
 
@@ -305,12 +315,12 @@ class DoclingServeApiTests {
                     .isNotNull()
                     .asInstanceOf(InstanceOfAssertFactories.type(ZipArchiveConvertDocumentResponse.class))
                     .satisfies(r -> assertZipArchiveEntries(r.getInputStream(), Set.of("2408.09869.md", "artifacts/",
-                            "artifacts/image_000000_0eac4b0d129ddc7bbba7e66c916de481fd0f6dc46c8f18aef717890ca966e639.png")))
+                            FIRST_IMAGE_ARTIFACT_ENTRY)))
                     .extracting(
                             ZipArchiveConvertDocumentResponse::getFileName,
                             ZipArchiveConvertDocumentResponse::getResponseType)
                     .containsExactly(
-                            "converted_docs.zip",
+                            "2408.09869.zip",
                             ResponseType.ZIP_ARCHIVE);
         }
 
