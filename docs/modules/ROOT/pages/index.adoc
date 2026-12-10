@@ -22,6 +22,8 @@ The table below also records which https://github.com/docling-project/docling-ja
 |===
 |Quarkus Docling |Docling Java |Quarkus
 
+|2.0.0 |https://docling-project.github.io/docling-java/0.7.3[0.7.3] |4.0
+|1.5.3 |https://docling-project.github.io/docling-java/0.7.3[0.7.3] |3.40 LTS
 |1.5.0 |https://docling-project.github.io/docling-java/0.7.0[0.7.0] |3.40 LTS
 |1.4.4 |https://docling-project.github.io/docling-java/0.7.0[0.7.0] |3.33 LTS
 |1.4.3 |https://docling-project.github.io/docling-java/0.6.5[0.6.5] |3.33 LTS
@@ -43,8 +45,9 @@ The table below also records which https://github.com/docling-project/docling-ja
 The `0.0.x` releases predate Docling Java; they used a client generated from the Docling Serve OpenAPI specification.
 Docling Java `0.1.3` is not linked because the upstream documentation only goes back to `0.1.5`.
 
-If you are still on Quarkus 3.33 LTS, stay on `1.4.4`.
-The extension metadata declares `requires-quarkus-core: "[3.40,)"`, so Quarkus tooling will reject an incompatible combination rather than failing at runtime.
+If you are still on Quarkus 3.40 LTS, stay on `1.5.3`; on Quarkus 3.33 LTS, stay on `1.4.4`.
+Quarkus 4 requires Java 21 or later, and so does this extension from `2.0.0` onwards.
+The extension metadata declares `requires-quarkus-core: "[4.0,)"`, so Quarkus tooling will reject an incompatible combination rather than failing at runtime.
 
 The definitive Docling Java version for any release is the `docling-java.version` property in that release's `pom.xml` on Maven Central.
 
