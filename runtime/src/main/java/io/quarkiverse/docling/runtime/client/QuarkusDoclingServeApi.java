@@ -234,20 +234,6 @@ public class QuarkusDoclingServeApi implements DoclingServeApi {
         };
     }
 
-    /**
-     * @deprecated Use {@link #config()} and {@link DoclingServeApiConfig#toBuilder()} instead. A
-     *             {@link QuarkusDoclingServeApi} is always created from the {@code quarkus.docling.*}
-     *             configuration or from a {@link DoclingServeApiConfig}, never from a
-     *             {@link DoclingApiBuilder}.
-     */
-    @Override
-    @Deprecated(forRemoval = true)
-    @SuppressWarnings("removal")
-    public <T extends DoclingServeApi, B extends DoclingApiBuilder<T, B>> DoclingApiBuilder<T, B> toBuilder() {
-        throw new UnsupportedOperationException(
-                "This operation is not supported by the QuarkusDoclingServeClient. Use config().toBuilder() instead");
-    }
-
     public static class QuarkusDoclingServeApiBuilder {
         private DoclingServeApiConfig config;
         private QuarkusDoclingServeClient client;
